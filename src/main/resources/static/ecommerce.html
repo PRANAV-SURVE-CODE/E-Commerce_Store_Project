@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MyApp Store</title>
+    <link rel="stylesheet" href="ecommerceC.css" />
+    <!-- FontAwesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <!-- Header / Navbar -->
+    <header>
+      <div class="nav-bar">
+        <div class="nav-logo">
+          <div class="logo">MyApp</div>
+        </div>
+        <div class="nav-search">
+          <select class="search-select">
+            <option>All</option>
+          </select>
+          <input
+            type="text"
+            id="search-input"
+            oninput="handleSearch()"
+            placeholder="Search MyApp"
+            class="search-input"
+          />
+          <div class="search-icon">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+        </div>
+
+        <div
+          onclick="handleAccountClick()"
+          style="cursor: pointer"
+          id="account-container"
+        >
+          <p id="nav-user-greeting">Hello, Sign in</p>
+          <p style="font-weight: bold">Account & Lists</p>
+        </div>
+
+        <!-- Clickable Returns & Orders -->
+        <div class="nav-return" onclick="openOrdersModal()" style="cursor: pointer;">
+          <p><span>Returns</span></p>
+          <p>& Orders</p>
+        </div>
+
+        <!-- Wishlist Nav Link -->
+        <div class="nav-cart" onclick="openWishlistModal()" style="cursor: pointer; margin-right: 15px;">
+          <i class="fa-solid fa-heart" style="color: #ff5252;"></i>
+          Wishlist <span id="wishlist-count" style="background: #febd69; color: #111; padding: 0 5px; border-radius: 10px; font-weight: bold;">0</span>
+        </div>
+
+        <div class="nav-cart" onclick="openCartModal()">
+          <i class="fa-solid fa-cart-shopping"></i>
+          Cart <span id="cart-count">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Subheader banner message -->
+    <div class="panel">
+      <p>
+        Welcome to MyApp! Discover millions of products with fast local
+        delivery.
+      </p>
+    </div>
+
+    <!-- Category Filter Bar with Sort Dropdown -->
+    <div
+      class="panel-ops"
+      style="
+        background-color: #131921;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 10px 20px;
+        overflow-x: auto;
+      "
+    >
+      <p onclick="filterByCategory('All')" style="cursor: pointer; margin: 0">All</p>
+      <p onclick="filterByCategory('Electronics')" style="cursor: pointer; margin: 0">Electronics</p>
+      <p onclick="filterByCategory('Books')" style="cursor: pointer; margin: 0">Books</p>
+      <p onclick="filterByCategory('Shoes')" style="cursor: pointer; margin: 0">Shoes</p>
+      <p onclick="filterByCategory('Clothes')" style="cursor: pointer; margin: 0">Clothes</p>
+      <p onclick="filterByCategory('Household')" style="cursor: pointer; margin: 0">Household</p>
+      <p onclick="filterByCategory('Beauty-Products')" style="cursor: pointer; margin: 0">Beauty-Products</p>
+      <p onclick="filterByCategory('Toys')" style="cursor: pointer; margin: 0">Toys</p>
+      <p onclick="filterByCategory('Cutlery')" style="cursor: pointer; margin: 0">Cutlery</p>
+      <p onclick="filterByCategory('Food')" style="cursor: pointer; margin: 0">Food</p>
+
+      <!-- Sorting Dropdown placed directly before Admin button -->
+      <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
+        <label for="sort-select" style="font-size: 0.85rem; color: #febd69; font-weight: bold;">Sort:</label>
+        <select id="sort-select" onchange="handleSort(this.value)" style="padding: 4px 8px; border-radius: 4px; border: 1px solid #ccc; background: #fff; color: #111; cursor: pointer; font-size: 0.85rem;">
+          <option value="default">Featured</option>
+          <option value="low-high">Price: Low to High</option>
+          <option value="high-low">Price: High to Low</option>
+          <option value="name">Name: A to Z</option>
+        </select>
+      </div>
+
+      <p
+        class="nav-admin"
+        onclick="openAddProductModal()"
+        style="
+          font-weight: bold;
+          color: #01f029;
+          cursor: pointer;
+          margin: 0;
+          flex-shrink: 0;
+        "
+      >
+        + Add Product (Admin)
+      </p>
+    </div>
+
+    <!-- Main Product Grid Section -->
+    <div class="shop-section">
+      <div class="product-grid" id="product-grid">
+        <!-- Dynamic products will be loaded here via JavaScript -->
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div
+        class="foot-panel1"
+        onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+        style="cursor: pointer"
+      >
+        Back to Top
+      </div>
+      <div class="foot-panel2">
+        <ul>
+          <p>Get to Know Us</p>
+          <a>Careers</a>
+          <a>Blog</a>
+          <a>About MyApp</a>
+        </ul>
+        <ul>
+          <p>Make Money with Us</p>
+          <a>Sell products on MyApp</a>
+          <a>Protect and Build Your Brand</a>
+        </ul>
+      </div>
+    </footer>
+
+    <!-- Cart Slide-out Modal / Drawer -->
+    <div id="cart-modal" class="cart-modal">
+      <div class="cart-content">
+        <span class="close-btn" onclick="closeCartModal()">&times;</span>
+        <h2>Your Shopping Cart</h2>
+        <div id="cart-items-container">
+          <!-- Dynamic cart items will load here -->
+        </div>
+        <div class="cart-total">
+          <h3>Total: ₹<span id="cart-total-price">0</span></h3>
+          <button class="checkout-btn" onclick="checkout()">
+            Proceed to Checkout
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wishlist Modal -->
+    <div id="wishlist-modal" class="product-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center;">
+      <div style="background: #fff; width: 500px; max-height: 80vh; overflow-y: auto; padding: 25px; border-radius: 8px; position: relative; color: #333;">
+        <button onclick="closeWishlistModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        <h2 style="margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px;">My Wishlist ❤️</h2>
+        <div id="wishlist-container">
+          <!-- Dynamic wishlist items -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders History & Tracking Modal -->
+    <div id="orders-modal" class="product-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center;">
+      <div style="background: #fff; width: 600px; max-height: 80vh; overflow-y: auto; padding: 25px; border-radius: 8px; position: relative; color: #333;">
+        <button onclick="closeOrdersModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        <h2 style="margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px;">My Order History & Tracking</h2>
+        <div id="orders-container">
+          <!-- Dynamic orders list -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="product-detail-modal" class="product-modal">
+      <div class="product-modal-content">
+        <span class="close-detail-btn" onclick="closeProductDetail()"
+          >&times;</span
+        >
+        <div class="modal-body-grid">
+          <div id="detail-modal-img" class="modal-img"></div>
+          <div class="modal-info">
+            <h2 id="detail-modal-title"></h2>
+            <p class="modal-price">
+              Price: ₹<span id="detail-modal-price"></span>
+            </p>
+            <p class="modal-desc">
+              <strong>Description:</strong> High-quality item crafted for
+              performance and reliability. Fully compatible with your setup.
+            </p>
+            <p class="modal-stock">
+              Status:
+              <span style="color: green; font-weight: bold">In Stock</span>
+            </p>
+            <button id="modal-add-to-cart-btn" class="checkout-btn">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auth Modal (Sign In / Register) -->
+    <div id="auth-modal" class="product-modal">
+      <div class="product-modal-content auth-modal-content">
+        <span class="close-detail-btn" onclick="closeAuthModal()">&times;</span>
+        <div class="auth-container">
+          <h2 id="auth-title" style="margin-bottom: 20px; color: #0f1111">
+            Sign-In to MyApp
+          </h2>
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+            <div
+              id="name-field-group"
+              style="display: none; margin-bottom: 15px"
+            >
+              <label
+                style="
+                  display: block;
+                  margin-bottom: 5px;
+                  font-weight: bold;
+                  font-size: 0.9rem;
+                "
+                >Full Name</label
+              >
+              <input
+                type="text"
+                id="auth-name"
+                placeholder="Enter your full name"
+                style="
+                  width: 100%;
+                  padding: 10px;
+                  box-sizing: border-box;
+                  border: 1px solid #ccc;
+                  border-radius: 4px;
+                "
+              />
+            </div>
+            <div style="margin-bottom: 15px">
+              <label
+                style="
+                  display: block;
+                  margin-bottom: 5px;
+                  font-weight: bold;
+                  font-size: 0.9rem;
+                "
+                >Email</label
+              >
+              <input
+                type="email"
+                id="auth-email"
+                required
+                placeholder="Enter your email"
+                style="
+                  width: 100%;
+                  padding: 10px;
+                  box-sizing: border-box;
+                  border: 1px solid #ccc;
+                  border-radius: 4px;
+                "
+              />
+            </div>
+            <div style="margin-bottom: 20px">
+              <label
+                style="
+                  display: block;
+                  margin-bottom: 5px;
+                  font-weight: bold;
+                  font-size: 0.9rem;
+                "
+                >Password</label
+              >
+              <input
+                type="password"
+                id="auth-password"
+                required
+                placeholder="Enter your password"
+                style="
+                  width: 100%;
+                  padding: 10px;
+                  box-sizing: border-box;
+                  border: 1px solid #ccc;
+                  border-radius: 4px;
+                "
+              />
+            </div>
+            <button
+              type="submit"
+              id="auth-submit-btn"
+              class="checkout-btn"
+              style="
+                width: 100%;
+                padding: 10px;
+                background-color: #ffd814;
+                border: 1px solid #fcd200;
+                border-radius: 4px;
+                font-weight: bold;
+                cursor: pointer;
+              "
+            >
+              Sign-In
+            </button>
+          </form>
+          <p style="text-align: center; margin-top: 15px; font-size: 0.9rem">
+            <span id="auth-toggle-text">New to MyApp?</span>
+            <a
+              href="#"
+              onclick="toggleAuthMode(event)"
+              id="auth-toggle-link"
+              style="color: #007185; text-decoration: none; font-weight: bold"
+              >Create your account</a
+            >
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Confirmation Success Modal -->
+    <div id="order-success-modal" class="product-modal">
+      <div
+        class="product-modal-content auth-modal-content"
+        style="text-align: center"
+      >
+        <div style="font-size: 3rem; color: #007600; margin-bottom: 10px">
+          &#10004;
+        </div>
+        <h2 style="color: #0f1111; margin-bottom: 10px">
+          Order Placed Successfully!
+        </h2>
+        <p style="color: #555; font-size: 0.95rem; margin-bottom: 20px">
+          Thank you for shopping with MyApp. Your order is being processed.
+        </p>
+
+        <div
+          id="order-receipt-details"
+          style="
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: left;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+          "
+        >
+          <!-- Dynamic receipt summary gets injected here -->
+        </div>
+
+        <button
+          onclick="closeOrderSuccessModal()"
+          class="checkout-btn"
+          style="
+            width: 100%;
+            padding: 10px;
+            background-color: #ffd814;
+            border: 1px solid #fcd200;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+          "
+        >
+          Continue Shopping
+        </button>
+      </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="add-product-modal" class="product-modal">
+      <div class="product-modal-content auth-modal-content">
+        <span class="close-detail-btn" onclick="closeAddProductModal()"
+          >&times;</span
+        >
+        <h2 style="margin-bottom: 20px; color: #0f1111">Add New Product</h2>
+        <form id="add-product-form" onsubmit="handleCreateProduct(event)">
+          <div style="margin-bottom: 12px">
+            <label
+              style="
+                display: block;
+                margin-bottom: 4px;
+                font-weight: bold;
+                font-size: 0.9rem;
+              "
+              >Product Name</label
+            >
+            <input
+              type="text"
+              id="new-prod-name"
+              required
+              placeholder="e.g. Wireless Mouse"
+              style="
+                width: 100%;
+                padding: 8px;
+                box-sizing: border-box;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+              "
+            />
+          </div>
+          <div style="margin-bottom: 12px">
+            <label
+              style="
+                display: block;
+                margin-bottom: 4px;
+                font-weight: bold;
+                font-size: 0.9rem;
+              "
+              >Price (₹)</label
+            >
+            <input
+              type="number"
+              id="new-prod-price"
+              required
+              placeholder="e.g. 999"
+              style="
+                width: 100%;
+                padding: 8px;
+                box-sizing: border-box;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+              "
+            />
+          </div>
+          <div style="margin-bottom: 12px">
+            <label
+              style="
+                display: block;
+                margin-bottom: 4px;
+                font-weight: bold;
+                font-size: 0.9rem;
+              "
+              >Category</label
+            >
+            <input
+              type="text"
+              id="new-prod-category"
+              required
+              placeholder="e.g. Electronics"
+              style="
+                width: 100%;
+                padding: 8px;
+                box-sizing: border-box;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+              "
+            />
+          </div>
+          <div style="margin-bottom: 20px">
+            <label
+              style="
+                display: block;
+                margin-bottom: 4px;
+                font-weight: bold;
+                font-size: 0.9rem;
+              "
+              >Image URL (Optional)</label
+            >
+            <input
+              type="url"
+              id="new-prod-img"
+              placeholder="https://unsplash.com/..."
+              style="
+                width: 100%;
+                padding: 8px;
+                box-sizing: border-box;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+              "
+            />
+          </div>
+          <button
+            type="submit"
+            class="checkout-btn"
+            style="
+              width: 100%;
+              padding: 10px;
+              background-color: #ffd814;
+              border: 1px solid #fcd200;
+              border-radius: 4px;
+              font-weight: bold;
+              cursor: pointer;
+            "
+          >
+            Save Product
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Rating Modal -->
+<div id="rating-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000;">
+  <div style="background: white; padding: 25px; border-radius: 8px; width: 400px; max-width: 90%; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+    <h3 style="margin-top: 0; color: #232f3e;">Rate Your Delivered Product</h3>
+    <p id="rating-product-name" style="font-weight: bold; color: #007185; margin-bottom: 15px;"></p>
+    
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; font-weight: bold; margin-bottom: 5px; font-size: 13px;">Select Stars:</label>
+      <select id="review-star-select" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+        <option value="5">⭐⭐⭐⭐⭐ (5/5) - Excellent</option>
+        <option value="4">⭐⭐⭐⭐ (4/5) - Good</option>
+        <option value="3">⭐⭐⭐ (3/5) - Average</option>
+        <option value="2">⭐⭐ (2/5) - Poor</option>
+        <option value="1">⭐ (1/5) - Terrible</option>
+      </select>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; font-weight: bold; margin-bottom: 5px; font-size: 13px;">Your Review:</label>
+      <textarea id="review-comment-input" rows="3" placeholder="Write what you liked or disliked about the product..." style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box;"></textarea>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+      <button onclick="closeRatingModal()" style="background: #e7e9ec; border: 1px solid #adb1b8; padding: 6px 14px; border-radius: 4px; cursor: pointer;">Cancel</button>
+      <button onclick="submitProductReview()" style="background: #ffd814; border: 1px solid #fcd200; padding: 6px 14px; border-radius: 4px; font-weight: bold; cursor: pointer;">Submit Review</button>
+    </div>
+  </div>
+</div>
+
+    <!-- Link to JavaScript file -->
+    <script src="ecommerceJ.js"></script>
+  </body>
+</html>
